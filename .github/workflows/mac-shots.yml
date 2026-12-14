@@ -27,11 +27,19 @@ jobs:
           mkdir -p shots
           brew install displayplacer cliclick || true
           displayplacer list | head -40 || true
+      - name: Double-density screen
+        continue-on-error: true
+        run: |
+          displayplacer "id:1 res:1920x1080 hz:60 color_depth:7 scaling:off origin:(0,0) degree:0" || true
+          clang -fobjc-arc -framework Foundation -framework CoreGraphics -Wl,-undefined,dynamic_lookup .github/mac-shots/vdisplay.m -o /tmp/vdisplay
+          (nohup /tmp/vdisplay > /tmp/vdisplay.log 2>&1 &); sleep 8; cat /tmp/vdisplay.log
+          cp .github/mac-shots/wallpaper.png "$HOME/Pictures/wallpaper.png"
+          osascript -l JavaScript -e 'ObjC.import("AppKit"); const u=$.NSURL.fileURLWithPath("'"$HOME"'/Pictures/wallpaper.png"); const s=$.NSScreen.screens; for (let i=0;i<s.count;i++) $.NSWorkspace.sharedWorkspace.setDesktopImageURLForScreenOptionsError(u, s.objectAtIndex(i), $(), null); s.count'
+          sleep 3; screencapture -x shots/00-screen.png; sips -g pixelWidth shots/00-screen.png
       - name: Install and open Raycast
         timeout-minutes: 8
         continue-on-error: true
         run: |
-          displayplacer "id:1 res:1920x1080 hz:60 color_depth:7 scaling:off origin:(0,0) degree:0" || true
           brew install --cask --no-quarantine raycast || brew install --cask raycast
           xattr -dr com.apple.quarantine /Applications/Raycast.app || true
           (open /Applications/Raycast.app > open.log 2>&1 &) ; sleep 30

@@ -33,18 +33,17 @@ ui click 'Record Hotkey'; sleep 2; shot 42-recording
 ui key 13 ctrl opt cmd; sleep 2; shot 43-hotkey-set; ui dump | grep -i -A4 'Window Capture'
 ui key 13 cmd; sleep 2
 
-# capture NAME: press the hotkey, tick Save to Metadata, save
+# capture NAME [root]: press the hotkey, tick Save to Metadata (command pages only), press Capture Window
 capture() {
-  echo "== capture $1"; shot "$1-before"
+  echo "== capture $1"
   ui key 13 ctrl opt cmd; sleep 4; shot "$1-window-capture"
-  ui windows; ui dump | head -80
-  ui click 'Save to Metadata' && sleep 1 && shot "$1-ticked"
-  cliclick kp:return; sleep 4; shot "$1-after"
-  ls -la metadata
+  if [ "$2" = root ]; then cliclick c:960,774; else cliclick c:965,774; sleep 1; shot "$1-ticked"; cliclick c:869,774; fi
+  sleep 5; shot "$1-after"
+  ls -la metadata "$HOME/Desktop"
   cliclick kp:esc; sleep 1
 }
 
-open -a Raycast; sleep 3; cliclick "t:KovaPDF"; sleep 3; capture 1-root
+open -a Raycast; sleep 3; cliclick "t:KovaPDF"; sleep 3; capture 1-root root
 cliclick kp:esc kp:esc kp:esc; sleep 2
 
 echo "$D/Offer letter (signed).pdf" > /tmp/kova-shot-file
@@ -57,4 +56,6 @@ cliclick kp:esc kp:esc kp:esc; sleep 2
 echo "$D/Team memo.pdf" > /tmp/kova-shot-file
 open 'raycast://extensions/kovapdf/kovapdf/verify-signature'; sleep 4; cliclick c:960,410; sleep 12; capture 3-unsigned
 
-for f in metadata/*.png; do sips -g pixelWidth -g pixelHeight "$f"; done
+mkdir -p shots/desktop; cp "$HOME/Desktop/"*.png shots/desktop/
+defaults read com.raycast.macos | grep -i capture | cut -c1-200
+for f in metadata/*.png shots/desktop/*.png; do sips -g pixelWidth -g pixelHeight "$f"; done
