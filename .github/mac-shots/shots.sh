@@ -26,9 +26,11 @@ ui windows; ui dump | head -60
 ui click Advanced; sleep 3; shot 41-advanced
 ui dump | head -220
 echo '-- row'; ui row 'Window Capture'
-# the hotkey field is the last control on that line; record Control Option Command W
-ui clickrow 'Window Capture'; sleep 2; shot 42-recording
-ui key 13 ctrl opt cmd; sleep 2; shot 43-hotkey-set; ui row 'Window Capture'
+# the row sits below the visible part: scroll to the end, then record Control Option Command W
+cliclick m:960,700; ui scroll -40; sleep 1; ui scroll -40; sleep 2; shot 41b-scrolled
+ui row 'Window Capture'
+ui click 'Record Hotkey'; sleep 2; shot 42-recording
+ui key 13 ctrl opt cmd; sleep 2; shot 43-hotkey-set; ui dump | grep -i -A4 'Window Capture'
 ui key 13 cmd; sleep 2
 
 # capture NAME: press the hotkey, tick Save to Metadata, save
@@ -48,7 +50,7 @@ cliclick kp:esc kp:esc kp:esc; sleep 2
 echo "$D/Offer letter (signed).pdf" > /tmp/kova-shot-file
 open 'raycast://extensions/kovapdf/kovapdf/verify-signature'; sleep 5; cliclick c:960,410; sleep 6
 cliclick c:960,440; sleep 1
-if [ -n "$KEY" ]; then cliclick "t:$KEY" > /dev/null; else echo 'no key secret'; fi
+cliclick "t:kova_test_demo" > /dev/null
 cliclick kd:cmd kp:return ku:cmd; sleep 15; capture 2-signed
 cliclick kp:esc kp:esc kp:esc; sleep 2
 

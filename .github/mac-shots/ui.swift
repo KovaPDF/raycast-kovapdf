@@ -60,6 +60,9 @@ case "key":  // key <code> [cmd] [shift] [opt] [ctrl]: real modifier key downs, 
   let d = CGEvent(keyboardEventSource: src, virtualKey: code, keyDown: true); d?.flags = flags; d?.post(tap: .cghidEventTap); usleep(90_000)
   let u = CGEvent(keyboardEventSource: src, virtualKey: code, keyDown: false); u?.flags = flags; u?.post(tap: .cghidEventTap); usleep(40_000)
   for m in used.reversed() { flags.remove(m.2); let e = CGEvent(keyboardEventSource: src, virtualKey: m.1, keyDown: false); e?.flags = flags; e?.post(tap: .cghidEventTap); usleep(40_000) }
+case "scroll":  // scroll <lines>: at the mouse position, negative goes down
+  CGEvent(scrollWheelEvent2Source: src, units: .line, wheelCount: 1, wheel1: Int32(args[1])!, wheel2: 0, wheel3: 0)?.post(tap: .cghidEventTap)
+  usleep(300_000)
 case "dump":
   for i in items() where !i.text.isEmpty || i.rect.width > 0 { show(i) }
 case "row":  // every control on the same line as the text

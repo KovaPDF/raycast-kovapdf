@@ -1,0 +1,30 @@
+{
+ "Offer letter (signed).pdf": {
+  "signatures": [
+   {
+    "fieldName": "Signature1",
+    "signingTime": "2026-11-19T04:00:44.000Z",
+    "verdict": "UNCHANGED",
+    "timestamp": {
+     "present": false,
+     "valid": null,
+     "genTime": null
+    },
+    "certificateDetails": {
+     "commonName": "Nadia Rahman",
+     "organization": "Northwind Studio",
+     "issuerCommonName": "Nadia Rahman",
+     "issuerOrganization": "Northwind Studio"
+    },
+    "status": {
+     "signature": "VALID",
+     "trust": "NOT_TRUSTED",
+     "trustedBy": []
+    }
+   }
+  ]
+ },
+ "Team memo.pdf": {
+  "signatures": []
+ }
+}
