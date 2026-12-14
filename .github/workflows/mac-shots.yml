@@ -81,43 +81,12 @@ jobs:
           (npx ray develop > ray-develop.log 2>&1 &) ; sleep 60
           tail -20 ray-develop.log || true
           screencapture -x shots/02-after-develop.png || true
-      - name: Real commands with the test key
-        timeout-minutes: 14
+      - name: Real commands with the test key, taken with Raycast's Window Capture
+        timeout-minutes: 20
         continue-on-error: true
         env:
           KEY: ${{ secrets.RAYCAST_SHOT_KEY }}
-        run: |
-          D="$HOME/Desktop/KovaPDF demo"; mkdir -p "$D"; cp .github/mac-shots/*.pdf "$D/"
-          shot() { screencapture -x "shots/$1.png" || true; }
-          win() { mkdir -p shots/win; screencapture -x -R 585,163,750,475 "shots/win/$1.png" || true; }
-          # walk through Raycast's first-run setup so it stops being the front app
-          shot 09-setup-0
-          cliclick c:1538,841; sleep 3
-          cliclick kp:return; sleep 3
-          for i in 3 4 5 6 7 8 9 10; do cliclick c:1418,841; sleep 3; done
-          cliclick c:318,84; sleep 3; shot 09-setup-closed
-          cliclick kp:esc; sleep 2
-          # 1. Root search shows the four commands
-          open -a Raycast; sleep 3; cliclick "t:KovaPDF"; sleep 3; shot 30-root; win 1-root-search
-          cliclick kp:esc kp:esc; sleep 2
-          # 2. Verify a signed PDF (first run asks for the key)
-          echo "$D/Offer letter (signed).pdf" > /tmp/kova-shot-file
-          open 'raycast://extensions/kovapdf/kovapdf/verify-signature'; sleep 5; shot 12-request
-          cliclick c:960,410; sleep 6; shot 13-welcome
-          cliclick c:960,440; sleep 1
-          if [ -n "$KEY" ]; then cliclick "t:$KEY"; else echo 'no key secret'; fi
-          cliclick kd:cmd kp:return ku:cmd; sleep 15; shot 31-verify; win 2-verify-signed
-          cliclick kd:cmd t:k ku:cmd; sleep 2; shot 32-actions; win 3-verify-actions
-          cliclick kp:esc kp:esc kp:esc; sleep 2
-          # 3. Verify a PDF with no signature
-          echo "$D/Team memo.pdf" > /tmp/kova-shot-file
-          open 'raycast://extensions/kovapdf/kovapdf/verify-signature'; sleep 4; shot 33-request
-          cliclick c:960,410; sleep 12; shot 34-verify-unsigned; win 4-verify-unsigned
-          cliclick kp:esc kp:esc kp:esc; sleep 2
-          # 4. Compress a PDF
-          open 'raycast://extensions/kovapdf/kovapdf/compress-pdf'; sleep 4; shot 20-request
-          cliclick c:960,410; sleep 1; shot 21-compressing; sleep 10; shot 22-compressed
-          ls -la "$D" || true
+        run: bash .github/mac-shots/shots.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
