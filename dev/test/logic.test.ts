@@ -224,7 +224,7 @@ test("the Store keeps the version: the manifest has none, the client header has 
   const pkg = JSON.parse(readFileSync(path.join(__dirname, "../../../package.json"), "utf8"));
   assert.equal(pkg.version, undefined);
   assert.match(EXTENSION_VERSION, /^\d+\.\d+\.\d+$/);
-  assert.match(pkg.description, /Requires a KovaPDF account and API key\./);
+  assert.match(pkg.description, /with your KovaPDF account and API key\./);
   const prefs = pkg.preferences.find((p: { name: string }) => p.name === "apiKey");
   assert.equal(prefs.type, "password");
 });
